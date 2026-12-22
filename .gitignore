@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.venv/
+venv/
+
+# Generated HWT POC artifacts & third-party watchface samples
+tools/hwt-analyzer/out/
+*.hwt
+
+# Android / Gradle (for Stage 2+)
+*.iml
+.gradle/
+local.properties
+.idea/
+.DS_Store
+build/
+**/build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.keystore
+*.jks

@@ -33,17 +33,23 @@ data class RenderScene(
             includeHidden: Boolean = false,
         ): RenderScene {
             val assetsById = project.assets.associateBy { it.id }
-            val hiddenGroupIds = project.layers
-                .filter { it.kind == LayerKind.GROUP && !it.visible }
-                .map { it.id }
-                .toSet()
+            val layersById = project.layers.associateBy { it.id }
+
+            // A layer is effectively hidden when it or any ancestor group is hidden.
+            fun isEffectivelyVisible(layer: Layer): Boolean {
+                var current: Layer? = layer
+                val seen = mutableSetOf<String>()
+                while (current != null) {
+                    if (!current.visible) return false
+                    val parentId = current.parentGroupId ?: return true
+                    if (!seen.add(current.id)) return true
+                    current = layersById[parentId]
+                }
+                return true
+            }
 
             val orderedLayers = project.layers.filter { layer ->
-                if (includeHidden) {
-                    true
-                } else {
-                    layer.visible && (layer.parentGroupId == null || layer.parentGroupId !in hiddenGroupIds)
-                }
+                includeHidden || isEffectivelyVisible(layer)
             }
 
             val nodes = orderedLayers.mapIndexed { index, layer ->

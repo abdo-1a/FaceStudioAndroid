@@ -35,6 +35,30 @@ class RenderSceneTest {
     }
 
     @Test
+    fun nestedHiddenGroupHidesDescendants() {
+        val outer = Layer(id = "outer", name = "outer", kind = LayerKind.GROUP, visible = true)
+        val inner = Layer(
+            id = "inner",
+            name = "inner",
+            kind = LayerKind.GROUP,
+            visible = false,
+            parentGroupId = "outer",
+        )
+        val leaf = layer("leaf", parentGroupId = "inner")
+        val sibling = layer("sibling", parentGroupId = "outer")
+        val project = WatchfaceProject(
+            id = "p3",
+            name = "Test",
+            layers = listOf(outer, inner, leaf, sibling),
+        )
+
+        assertEquals(
+            listOf("outer", "sibling"),
+            RenderScene.fromProject(project).nodes.map { it.layer.id },
+        )
+    }
+
+    @Test
     fun layerOrderOperationsPreserveInvariants() {
         val layers = listOf(layer("a"), layer("b"), layer("c"))
         assertEquals(listOf("b", "a", "c"), LayerOrder.bringForward(layers, "a").map { it.id })

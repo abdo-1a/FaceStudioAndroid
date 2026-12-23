@@ -50,4 +50,31 @@ class EditorStateHolderTest {
         assertFalse(holder.undo())
         assertEquals(listOf("l1"), holder.state.value.project.layers.map { it.id })
     }
+
+    @Test
+    fun noOpMutationDoesNotCreateUndoEntry() {
+        val holder = EditorStateHolder(baseProject())
+        holder.addLayer(Layer(id = "l1", name = "L1", kind = LayerKind.SHAPE))
+
+        // Re-applying the identical transform must not push a new undo snapshot.
+        holder.updateLayerTransform("l1", Transform())
+
+        assertTrue(holder.undo())
+        assertTrue(holder.state.value.project.layers.isEmpty())
+        assertFalse(holder.undo())
+    }
+
+    @Test
+    fun moveLayerReordersAndIsUndoable() {
+        val holder = EditorStateHolder(baseProject())
+        holder.addLayer(Layer(id = "a", name = "A", kind = LayerKind.SHAPE))
+        holder.addLayer(Layer(id = "b", name = "B", kind = LayerKind.SHAPE))
+        holder.addLayer(Layer(id = "c", name = "C", kind = LayerKind.SHAPE))
+
+        holder.moveLayer("a", 2)
+        assertEquals(listOf("b", "c", "a"), holder.state.value.project.layers.map { it.id })
+
+        assertTrue(holder.undo())
+        assertEquals(listOf("a", "b", "c"), holder.state.value.project.layers.map { it.id })
+    }
 }

@@ -13,7 +13,7 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = 1
-        versionName = "0.1.0-stage2"
+        versionName = "0.1.0-stage3"
     }
 
     buildFeatures {
@@ -35,6 +35,7 @@ dependencies {
     implementation(project(":core:storage"))
     implementation(project(":core:rendering"))
     implementation(project(":core:editor-engine"))
+    implementation(project(":core:device-profile"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
